@@ -1,0 +1,24 @@
+{
+  "stage1": [
+    {
+      "flag": "flag{pixel_by_pixel_truth}",
+      "correct": true,
+      "timestamp": "2026-01-11T10:00:00"
+    },
+    {
+      "flag": "flag{wrong_attempt}",
+      "correct": false,
+      "timestamp": "2026-01-11T09:55:00"
+    }
+  ],
+  "stage2": [
+    {
+      "flag": "flag{inspect_the_source}",
+      "correct": true,
+      "timestamp": "2026-01-11T10:05:00"
+    }
+  ],
+  "stage3": [],
+  "stage4": [],
+  "master": []
+}
