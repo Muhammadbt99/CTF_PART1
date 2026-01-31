@@ -3,30 +3,32 @@ OPERATION: SHADOW EXTRACT - Flag Validation Server
 Flask backend for CTF challenge flag submission and validation
 """
 
-from flask import Flask, render_template, request, jsonify, send_file
+from flask import Flask, request, jsonify
 import json
 import os
 from datetime import datetime
-from pathlib import Path
-from decoders import decode_stage1, decode_stage2, decode_stage3, decode_stage4, decode_master
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 
 # Correct flags
 CORRECT_FLAGS = {
+    'stage0': 'flag{welcome_to_ctf}',
     'stage1': 'flag{pixel_by_pixel_truth}',
-    'stage2': 'flag{inspect_the_source}',
-    'stage3': 'flag{meta_data_secrets}',
-    'stage4': 'flag{cascade_decryption}',
-    'master': 'flag{5bdbe83c8ea4befe}'
+    'stage2': 'flag{meta_data_secrets}',
+    'stage3': 'flag{exif_location}',
+    'stage4': 'flag{hidden_pattern}',
+    'stage5': 'flag{caesar_shift}',
+    'master': 'flag{agent_abeer_unlocked}'
 }
 
 STAGE_POINTS = {
+    'stage0': 50,
     'stage1': 100,
-    'stage2': 100,
-    'stage3': 150,
-    'stage4': 200,
-    'master': 500
+    'stage2': 150,
+    'stage3': 100,
+    'stage4': 100,
+    'stage5': 100,
+    'master': 300
 }
 
 # Store submissions
@@ -35,10 +37,12 @@ SUBMISSIONS_FILE = 'submissions.json'
 def load_submissions():
     """Load submissions from file"""
     default = {
+        'stage0': [],
         'stage1': [],
         'stage2': [],
         'stage3': [],
         'stage4': [],
+        'stage5': [],
         'master': []
     }
     
@@ -62,8 +66,39 @@ def save_submissions(submissions):
 
 @app.route('/')
 def index():
-    """Serve the main challenge page"""
-    return send_file('index.html')
+    """Serve the home page"""
+    with open('home.html', 'r', encoding='utf-8') as f:
+        return f.read()
+
+@app.route('/home')
+def home():
+    """Serve the home page"""
+    with open('home.html', 'r', encoding='utf-8') as f:
+        return f.read()
+
+@app.route('/challenges')
+def challenges():
+    """Serve the challenges page"""
+    with open('challenges.html', 'r', encoding='utf-8') as f:
+        return f.read()
+
+@app.route('/resources')
+def resources():
+    """Serve the resources page"""
+    with open('resources.html', 'r', encoding='utf-8') as f:
+        return f.read()
+
+@app.route('/about')
+def about():
+    """Serve the about page"""
+    with open('about.html', 'r', encoding='utf-8') as f:
+        return f.read()
+
+@app.route('/leaderboard')
+def leaderboard_page():
+    """Serve the leaderboard page"""
+    with open('leaderboard.html', 'r', encoding='utf-8') as f:
+        return f.read()
 
 @app.route('/api/validate', methods=['POST'])
 def validate_flag():
@@ -135,10 +170,9 @@ def get_submissions():
     return jsonify(submissions)
 
 @app.route('/api/leaderboard')
-def get_leaderboard():
+def get_leaderboard_api():
     """
-    Get leaderboard (in a real CTF, would track users)
-    For now, shows current session stats
+    Get leaderboard stats (API endpoint for JSON)
     """
     submissions = load_submissions()
     
@@ -185,54 +219,6 @@ def get_solution():
         'solutions': CORRECT_FLAGS,
         'message': 'Congratulations! You solved all stages!'
     })
-
-@app.route('/api/run-tool', methods=['POST'])
-def run_tool():
-    """Run decoder tools and return output"""
-    data = request.json
-    tool = data.get('tool', '').lower()
-    
-    try:
-        if tool == 'stage1':
-            flag = decode_stage1()
-            return jsonify({'output': f'✓ Stage 1 Flag Extracted:\n\n{flag}', 'flag': flag})
-        
-        elif tool == 'stage2':
-            flag = decode_stage2()
-            return jsonify({'output': f'✓ Stage 2 Flag Extracted:\n\n{flag}', 'flag': flag})
-        
-        elif tool == 'stage3':
-            flag = decode_stage3()
-            return jsonify({'output': f'✓ Stage 3 Flag Extracted:\n\n{flag}', 'flag': flag})
-        
-        elif tool == 'stage4':
-            flag = decode_stage4()
-            return jsonify({'output': f'✓ Stage 4 Flag Extracted:\n\n{flag}', 'flag': flag})
-        
-        elif tool == 'all':
-            result = decode_master()
-            output = f"""
-Stage 1: {result['stage1']}
-Stage 2: {result['stage2']}
-Stage 3: {result['stage3']}
-Stage 4: {result['stage4']}
-
-{'═' * 40}
-MASTER FLAG: {result['master']}
-{'═' * 40}
-"""
-            return jsonify({'output': output})
-        
-        else:
-            return jsonify({'error': f'Unknown tool: {tool}'}), 400
-    
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
-
-@app.route('/static/<path:filename>')
-def serve_static(filename):
-    """Serve static files (images, etc)"""
-    return send_file(filename)
 
 # Error handlers
 @app.errorhandler(404)

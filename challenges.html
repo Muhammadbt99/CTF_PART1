@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Challenges - Operation: Shadow Extract</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 100%);
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            padding: 0;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Matrix Rain Background */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        
+        /* Scanline Effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                transparent 50%,
+                rgba(0, 255, 136, 0.03) 50%
+            );
+            background-size: 100% 4px;
+            z-index: 1;
+            pointer-events: none;
+            animation: scanline 8s linear infinite;
+        }
+        
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(4px); }
+        }
+        
+        /* Ensure content is above effects */
+        nav, .container {
+            position: relative;
+            z-index: 10;
+        }
+        
+        nav {
+            background: rgba(0, 255, 136, 0.05);
+            border-bottom: 2px solid #00ff88;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        nav ul {
+            max-width: 1200px;
+            margin: 0 auto;
+            list-style: none;
+            padding: 0 20px;
+            display: flex;
+            gap: 30px;
+        }
+        
+        nav a {
+            color: #00ff88;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        nav a:hover {
+            color: #ffcc00;
+            text-shadow: 0 0 10px #ffcc00;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 2px solid #00ff88;
+            margin: 0 0 40px 0;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin: 0;
+            text-shadow: 0 0 10px #00ff88;
+            animation: glitchText 5s infinite;
+            position: relative;
+        }
+        
+        @keyframes glitchText {
+            0%, 90%, 100% { 
+                transform: translate(0); 
+                text-shadow: 0 0 10px #00ff88;
+            }
+            91% { 
+                transform: translate(-2px, 2px); 
+                text-shadow: -2px 0 #ff0000, 2px 0 #00ffff;
+            }
+            92% { 
+                transform: translate(2px, -2px); 
+                text-shadow: 2px 0 #ff0000, -2px 0 #00ffff;
+            }
+            93% { 
+                transform: translate(0); 
+                text-shadow: 0 0 10px #00ff88;
+            }
+        }
+        
+        .progress-section {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid #00ff88;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #00ff88;
+            height: 30px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #ffcc00);
+            width: 0%;
+            transition: width 1s cubic-bezier(0.65, 0, 0.35, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: black;
+            font-weight: bold;
+            font-size: 0.9em;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: confettiFall 3s linear forwards;
+        }
+        
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .stage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+        
+        .stage-card {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00ff88;
+            padding: 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stage-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .stage-card:hover::before {
+            opacity: 1;
+            animation: neonPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes neonPulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.1); opacity: 0.6; }
+        }
+        
+        .stage-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.3), 0 0 30px rgba(0, 255, 136, 0.2);
+            border-color: #ffcc00;
+        }
+        
+        .stage-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .stage-card.locked:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: #00ff88;
+        }
+        
+        .stage-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffcc00;
+            margin: 0 0 10px 0;
+        }
+        
+        .stage-title {
+            font-size: 1.5em;
+            margin: 10px 0;
+            color: #88ffcc;
+        }
+        
+        .stage-difficulty {
+            display: inline-block;
+            background: rgba(255, 204, 0, 0.2);
+            border: 1px solid #ffcc00;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            color: #ffcc00;
+            margin: 10px 0;
+        }
+        
+        .stage-description {
+            color: #94a3b8;
+            line-height: 1.6;
+            margin: 15px 0;
+            font-size: 0.95em;
+        }
+        
+        .stage-points {
+            color: #4ade80;
+            font-size: 1em;
+            margin: 10px 0;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin: 10px 0;
+        }
+        
+        .status-locked {
+            background: rgba(100, 100, 100, 0.5);
+            color: #888;
+            border: 1px solid #666;
+        }
+        
+        .status-available {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid #00ff88;
+        }
+        
+        .status-completed {
+            background: rgba(0, 255, 136, 0.3);
+            color: #4ade80;
+            border: 1px solid #4ade80;
+        }
+        
+        .modal-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal-wrapper.show {
+            display: flex;
+        }
+        
+        .stage-content {
+            position: relative;
+            max-width: 900px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 40px;
+            background: rgba(10, 10, 10, 0.98);
+            border: 2px solid #00ff88;
+            border-radius: 15px;
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.5);
+            animation: slideUp 0.4s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stage-content h2 {
+            color: #ffcc00;
+            font-size: 2em;
+            margin: 0 0 20px 0;
+        }
+        
+        .hint-box {
+            background: rgba(255, 204, 0, 0.05);
+            border-left: 3px solid #ffcc00;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .hint-box strong {
+            color: #ffcc00;
+        }
+        
+        .challenge-image {
+            max-width: 100%;
+            margin: 20px 0;
+            border-radius: 5px;
+            border: 1px solid #00ff88;
+        }
+        
+        .flag-submission {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid #00ff88;
+            border-radius: 10px;
+        }
+        
+        .flag-input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #00ff88;
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        
+        .flag-input:focus {
+            outline: none;
+            border-color: #ffcc00;
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.3);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #00ff88, #ffcc00);
+            color: black;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: transform 0.3s;
+        }
+        
+        .submit-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .feedback {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .feedback.success {
+            background: rgba(74, 222, 128, 0.2);
+            border: 1px solid #4ade80;
+            color: #4ade80;
+            display: block;
+        }
+        
+        .feedback.error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            display: block;
+        }
+        
+        .explanation {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 3px solid #88ffcc;
+        }
+        
+        .explanation strong {
+            color: #88ffcc;
+        }
+        
+        .back-button {
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid #00ff88;
+            color: #00ff88;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(10, 10, 10, 0.95);
+        }
+        
+        .back-button:hover {
+            background: rgba(0, 255, 136, 0.3);
+            color: #ffcc00;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+        
+        .close-modal:hover {
+            background: rgba(239, 68, 68, 0.4);
+            transform: rotate(90deg);
+        }
+        
+        .master-section {
+            background: rgba(255, 204, 0, 0.05);
+            border: 2px solid #ffcc00;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 40px 0;
+            text-align: center;
+        }
+        
+        .master-section h2 {
+            color: #ffcc00;
+            font-size: 2em;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes unlockPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
+        }
+        
+        @keyframes slideDown {
+            0% { 
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            100% { 
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+        
+        @keyframes fadeOut {
+            0% { 
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% { 
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.9);
+            }
+        }
+        
+        .unlock-notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #00ff88 0%, #88ffcc 100%);
+            color: black;
+            padding: 60px 100px;
+            border-radius: 20px;
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+            z-index: 10000;
+            box-shadow: 0 0 60px rgba(0, 255, 136, 0.8), inset 0 0 20px rgba(255, 255, 255, 0.3);
+            pointer-events: none;
+            border: 3px solid #ffcc00;
+            white-space: nowrap;
+        }
+        
+        .unlock-notification.show {
+            animation: slideDown 0.4s ease-out forwards, unlockPulse 0.6s ease-out 0.4s;
+        }
+        
+        .unlock-notification.hide {
+            animation: fadeOut 0.3s ease-out forwards;
+        }
+        
+        .unlock-notification .unlock-title {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+        
+        .unlock-notification .unlock-name {
+            font-size: 2.5em;
+            color: #1a0a1a;
+            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.3);
+            margin: 20px 0;
+            font-weight: 900;
+        }
+        
+        .unlock-notification .emoji {
+            display: block;
+            font-size: 3em;
+            margin-bottom: 10px;
+            animation: spin 0.6s ease-out;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(-30deg) scale(0.5); }
+            to { transform: rotate(0) scale(1); }
+        }
+        
+        .stage-content.active {
+            animation: fadeIn 0.3s;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            border-top: 2px solid #00ff88;
+            margin-top: 60px;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Rain Canvas -->
+    <canvas id="matrix-canvas"></canvas>
+    
+    <nav>
+        <ul>
+            <li><a href="/">🏠 Home</a></li>
+            <li><a href="/challenges">🎯 Challenges</a></li>
+            <li><a href="/resources">📚 Resources</a></li>
+            <li><a href="/leaderboard">🏆 Leaderboard</a></li>
+            <li><a href="/about">ℹ️ About</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>🎯 CHALLENGE STAGES</h1>
+        </header>
+
+        <div class="progress-section">
+            <div style="display: flex; justify-content: space-between;">
+                <div>
+                    <strong>Progress: <span id="completed">0</span>/7</strong>
+                </div>
+                <div>
+                    <strong>Total Points: <span id="totalScore">0</span>/850</strong>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+        </div>
+
+        <div class="stage-grid" id="stageGrid"></div>
+
+        <!-- Modal Wrapper -->
+        <div id="modalWrapper" class="modal-wrapper"></div>
+
+        <!-- Hidden content containers -->
+        <div class="master-section" id="masterSection" style="display: none;">
+            <h2>🔑 FINAL CHALLENGE: MASTER KEY</h2>
+            <p>Complete all 6 stages to unlock the Master Key challenge. Solve this final puzzle to become AGENT ABEER.</p>
+            <button class="submit-btn" onclick="scrollToStage('master')">VIEW MASTER KEY</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 OPERATION: SHADOW EXTRACT | Challenge Platform</p>
+    </footer>
+
+    <script>
+        const STAGE_POINTS = {
+            stage0: 50, stage1: 100, stage2: 150,
+            stage3: 100, stage4: 100, stage5: 100, master: 300
+        };
+
+        const stages = [
+            {
+                id: 'stage0',
+                title: 'BASE64 WARMUP',
+                difficulty: 'EASY',
+                points: 50,
+                description: 'A simple warmup. Can you decode this message?',
+                content: `
+                    <div class="hint-box">
+                        <strong>💡 HINT:</strong> Look for base64 encoded text in the HTML comments.
+                    </div>
+                    <div class="explanation">
+                        <strong>What is Base64?</strong><br/>
+                        Base64 is a text encoding standard that represents binary data in an ASCII string format. Every 3 bytes of data become 4 ASCII characters. Common in data transmission and email.
+                    </div>
+                    <!-- VGhlIGZsYWcgaXM6IHNlY3JldF9tZXNzYWdl -->
+                    <p>The encoded message is hidden in the HTML. Use an online Base64 decoder or CyberChef to decode it.</p>
+                `
+            },
+            {
+                id: 'stage1',
+                title: 'LSB STEGANOGRAPHY',
+                difficulty: 'MEDIUM',
+                points: 100,
+                description: 'Extract data hidden in image bits.',
+                content: `
+                    <div class="hint-box">
+                        <strong>💡 HINT:</strong> LSB (Least Significant Bit) steganography hides data in the lowest bit of each byte.
+                    </div>
+                    <div class="explanation">
+                        <strong>What is LSB Steganography?</strong><br/>
+                        LSB stores data in the least significant bits of image pixels. Since these bits have minimal visual impact, hidden data remains invisible to the naked eye. The red channel of secret.png contains hidden data in its LSBs.
+                    </div>
+                    <img src="/secret.png" alt="Stage 1 Image" class="challenge-image" style="max-width: 300px;">
+                    <p>Use tools like Stegsolve or online LSB extractors to recover the hidden message from the red channel.</p>
+                `
+            },
+            {
+                id: 'stage2',
+                title: 'PNG METADATA EXTRACTION',
+                difficulty: 'MEDIUM',
+                points: 150,
+                description: 'Hidden data in image metadata.',
+                content: `
+                    <div class="hint-box">
+                        <strong>💡 HINT:</strong> PNG files support tEXt chunks that store arbitrary text data in metadata.
+                    </div>
+                    <div class="explanation">
+                        <strong>What is PNG Metadata?</strong><br/>
+                        PNG files contain chunks beyond image pixels. The tEXt chunks store text data like author, description, etc. Tools like exiftool or pngcheck can extract this metadata without viewing the image visually.
+                    </div>
+                    <img src="/metadata.png" alt="Stage 2 Image" class="challenge-image" style="max-width: 300px;">
+                    <p>Extract metadata using: exiftool metadata.png or online PNG metadata viewers.</p>
+                `
+            },
+            {
+                id: 'stage3',
+                title: 'EXIF LOCATION DATA',
+                difficulty: 'MEDIUM',
+                points: 100,
+                description: 'Photos contain location coordinates.',
+                content: `
+                    <div class="hint-box">
+                        <strong>💡 HINT:</strong> EXIF data in JPEGs stores GPS coordinates, timestamps, camera info, and more.
+                    </div>
+                    <div class="explanation">
+                        <strong>What is EXIF Data?</strong><br/>
+                        EXIF (Exchangeable Image File Format) stores metadata in image files. Modern smartphones automatically embed GPS coordinates in photos. This data can reveal location, time, device type, and camera settings. Always remove EXIF before sharing sensitive photos online!
+                    </div>
+                    <img src="/photo.jpg" alt="Stage 3 Image" class="challenge-image" style="max-width: 300px;">
+                    <p>Use exiftool, ImageMagick, or online EXIF viewers to extract GPS coordinates from the image.</p>
+                `
+            },
+            {
+                id: 'stage4',
+                title: 'HIDDEN PATTERN DETECTION',
+                difficulty: 'MEDIUM',
+                points: 100,
+                description: 'Find the pattern hidden in plain sight.',
+                content: `
+                    <div class="hint-box">
+                        <strong>💡 HINT:</strong> Look at the image carefully. Patterns can be visual, numerical, or encoded.
+                    </div>
+                    <div class="explanation">
+                        <strong>Pattern Recognition in Steganography</strong><br/>
+                        Patterns can hide in various ways: color shifts, pixel arrangements, repeated sequences, or visual anomalies. Analyzing images pixel-by-pixel or using channel separation can reveal hidden information that's invisible at normal zoom levels.
+                    </div>
+                    <img src="/pattern.png" alt="Stage 4 Image" class="challenge-image" style="max-width: 300px;">
+                    <p>Zoom in, check different color channels, or analyze the image structure to find the hidden pattern.</p>
+                `
+            },
+            {
+                id: 'stage5',
+                title: 'CAESAR CIPHER',
+                difficulty: 'MEDIUM',
+                points: 100,
+                description: 'Decrypt a classic shift cipher.',
+                content: `
+                    <div class="hint-box">
+                        <strong>💡 HINT:</strong> Caesar cipher shifts each letter by a fixed number. Try all 26 possible shifts!
+                    </div>
+                    <div class="explanation">
+                        <strong>What is a Caesar Cipher?</strong><br/>
+                        The Caesar cipher shifts each letter by N positions in the alphabet. ROT13 is a Caesar cipher with shift 13. It's easy to break by trying all 26 possible shifts. While not cryptographically secure, it demonstrates fundamental encryption concepts.
+                    </div>
+                    <p><strong>Encrypted Message:</strong> khoor zruog</p>
+                    <p>Try all 26 shifts using CyberChef, an online Caesar cipher tool, or decode manually.</p>
+                `
+            },
+            {
+                id: 'master',
+                title: '🔑 MASTER KEY FINAL',
+                difficulty: 'LEGENDARY',
+                points: 300,
+                description: 'Unlock AGENT ABEER status.',
+                content: `
+                    <div class="hint-box">
+                        <strong>💡 HINT:</strong> Combine knowledge from all 6 stages. The master key combines multiple techniques.
+                    </div>
+                    <div class="explanation">
+                        <strong>You've proven yourself a master of digital forensics.</strong><br/>
+                        You've extracted data from steganography, broken encryption, and analyzed metadata. Now solve the final puzzle that combines all these skills. This is the ultimate test of your abilities.
+                    </div>
+                    <p style="color: #ffcc00; font-weight: bold;">The master key requires integrating knowledge from all previous challenges. Think about what you've learned...</p>
+                `
+            }
+        ];
+
+        let userProgress = JSON.parse(localStorage.getItem('userProgress')) || {};
+        let userSubmissions = JSON.parse(localStorage.getItem('userSubmissions')) || {};
+
+        function initializeUI() {
+            const stageGrid = document.getElementById('stageGrid');
+            
+            stages.forEach((stage, idx) => {
+                // Create card
+                const card = document.createElement('div');
+                card.className = 'stage-card';
+                card.id = `card-${stage.id}`;
+                
+                const isLocked = idx > 0 && !userProgress[stages[idx - 1].id];
+                const isCompleted = userProgress[stage.id];
+                
+                if (isLocked) card.classList.add('locked');
+                
+                let status = isLocked ? 'locked' : isCompleted ? 'completed' : 'available';
+                let statusText = isLocked ? '🔒 LOCKED' : isCompleted ? '✅ COMPLETED' : '🔓 AVAILABLE';
+                let statusClass = `status-${status}`;
+                
+                card.innerHTML = `
+                    <div class="stage-number">${stage.id === 'master' ? '7' : idx + 1}</div>
+                    <div class="stage-title">${stage.title}</div>
+                    <div class="stage-difficulty">${stage.difficulty}</div>
+                    <p class="stage-description">${stage.description}</p>
+                    <div class="stage-points">+${stage.points} points</div>
+                    <span class="status-badge ${statusClass}">${statusText}</span>
+                `;
+                
+                if (!isLocked) {
+                    card.onclick = () => showStage(stage.id);
+                }
+                
+                stageGrid.appendChild(card);
+                
+                // Store content in hidden container for later use
+                const content = document.createElement('div');
+                content.id = `content-${stage.id}`;
+                content.style.display = 'none';
+                content.innerHTML = `
+                    <h2>${stage.title}</h2>
+                    ${stage.content}
+                    <div class="flag-submission">
+                        <label><strong>Enter Flag:</strong></label>
+                        <input type="text" class="flag-input" id="flag-${stage.id}" placeholder="flag{...}" />
+                        <button class="submit-btn" onclick="submitFlag('${stage.id}')">SUBMIT FLAG</button>
+                        <div class="feedback" id="feedback-${stage.id}"></div>
+                    </div>
+                `;
+                
+                document.body.appendChild(content);
+            });
+            
+            updateUI();
+        }
+
+        function showStage(stageId) {
+            const modalWrapper = document.getElementById('modalWrapper');
+            modalWrapper.innerHTML = `
+                <div class="stage-content" onclick="event.stopPropagation()">
+                    <button class="close-modal" onclick="hideStage()" title="Close">×</button>
+                    <button class="back-button" onclick="hideStage()">← Back to Stages</button>
+                    ${document.getElementById(`content-${stageId}`).innerHTML}
+                </div>
+            `;
+            modalWrapper.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideStage() {
+            const modalWrapper = document.getElementById('modalWrapper');
+            modalWrapper.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        async function submitFlag(stageId) {
+            const flagInput = document.getElementById(`flag-${stageId}`);
+            const feedback = document.getElementById(`feedback-${stageId}`);
+            const flag = flagInput.value.trim();
+            
+            if (!flag) {
+                feedback.textContent = 'Please enter a flag!';
+                feedback.classList.add('error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/validate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ stage: stageId, flag: flag })
+                });
+                
+                const result = await response.json();
+                
+                if (result.correct) {
+                    userProgress[stageId] = true;
+                    localStorage.setItem('userProgress', JSON.stringify(userProgress));
+                    feedback.textContent = '✅ Correct! Moving on...';
+                    feedback.classList.remove('error');
+                    feedback.classList.add('success');
+                    flagInput.disabled = true;
+                    setTimeout(() => {
+                        hideStage();
+                        updateUI();
+                        if (Object.keys(userProgress).length === 7) showVictory();
+                    }, 1500);
+                } else {
+                    feedback.textContent = '❌ Incorrect flag. Try again!';
+                    feedback.classList.add('error');
+                }
+            } catch (error) {
+                feedback.textContent = '⚠️ Error: ' + error.message;
+                feedback.classList.add('error');
+            }
+        }
+
+        function updateUI() {
+            const completed = Object.keys(userProgress).length;
+            document.getElementById('completed').textContent = completed;
+            document.getElementById('progressFill').style.width = (completed / 7) * 100 + '%';
+            document.getElementById('progressFill').textContent = Math.round((completed / 7) * 100) + '%';
+            
+            let totalScore = 0;
+            for (const [stage, done] of Object.entries(userProgress)) {
+                if (done) totalScore += STAGE_POINTS[stage] || 0;
+            }
+            document.getElementById('totalScore').textContent = totalScore;
+            
+            stages.forEach((stage, idx) => {
+                const card = document.getElementById(`card-${stage.id}`);
+                const isLocked = idx > 0 && !userProgress[stages[idx - 1].id];
+                const isCompleted = userProgress[stage.id];
+                const wasLocked = card.classList.contains('locked');
+                
+                // Show unlock animation if this stage just became available
+                if (wasLocked && !isLocked) {
+                    showUnlockNotification(stage.title);
+                }
+                
+                if (isLocked) {
+                    card.classList.add('locked');
+                } else {
+                    card.classList.remove('locked');
+                    card.onclick = () => showStage(stage.id);
+                }
+                
+                let status = isLocked ? 'locked' : isCompleted ? 'completed' : 'available';
+                let statusText = isLocked ? '🔒 LOCKED' : isCompleted ? '✅ COMPLETED' : '🔓 AVAILABLE';
+                
+                const statusBadge = card.querySelector('.status-badge');
+                statusBadge.className = `status-badge status-${status}`;
+                statusBadge.textContent = statusText;
+            });
+            
+            document.getElementById('masterSection').style.display = completed === 6 ? 'block' : 'none';
+        }
+
+        function showUnlockNotification(stageName) {
+            const notification = document.createElement('div');
+            notification.className = 'unlock-notification';
+            notification.innerHTML = `
+                <div class="emoji">🔓</div>
+                <div class="unlock-title">CHALLENGE UNLOCKED!</div>
+                <div class="unlock-name">${stageName}</div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Trigger animation
+            setTimeout(() => notification.classList.add('show'), 10);
+            
+            // Start fade out after 2.7 seconds
+            setTimeout(() => {
+                notification.classList.add('hide');
+            }, 2700);
+            
+            // Remove from DOM after fade out completes
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function showVictory() {
+            const modal = document.createElement('div');
+            modal.id = 'victory-modal';
+            modal.style.cssText = `
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(0, 0, 0, 0.9); display: flex; align-items: center;
+                justify-content: center; z-index: 9999;
+            `;
+            
+            const totalScore = Object.entries(userProgress).reduce((sum, [stage, done]) => 
+                done ? sum + (STAGE_POINTS[stage] || 0) : sum, 0);
+            
+            const content = document.createElement('div');
+            content.style.cssText = `
+                text-align: center; background: rgba(0, 0, 0, 0.8);
+                border: 2px solid #ffcc00; padding: 50px; border-radius: 15px;
+                max-width: 600px;
+            `;
+            
+            content.innerHTML = `
+                <div style="font-size: 120px; margin-bottom: 20px; animation: spin 3s linear infinite;">🔑</div>
+                <h1 style="font-size: 3em; margin: 20px 0; text-shadow: 0 0 20px #00ff88;">YOU'VE UNLOCKED</h1>
+                <h2 style="font-size: 2.5em; margin: 20px 0; color: #ffcc00; text-shadow: 0 0 15px #ffcc00;">AGENT ABEER</h2>
+                <p style="font-size: 1.2em; margin: 30px 0; color: #4ade80;">All challenges completed! 🎉</p>
+                <p style="font-size: 1em; color: #94a3b8; margin: 20px 0;">Total Points: <strong>${totalScore}</strong> / 850</p>
+                <div style="display: flex; gap: 15px; justify-content: center; margin-top: 30px;">
+                    <button onclick="document.getElementById('victory-modal').remove()" style="background: linear-gradient(135deg, #00ff88, #ffcc00); color: black; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 1em;">Continue</button>
+                    <button onclick="restartGame()" style="background: rgba(0, 255, 136, 0.2); border: 1px solid #00ff88; color: #00ff88; padding: 12px 30px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 1em;">Play Again</button>
+                </div>
+            `;
+            
+            modal.appendChild(content);
+            document.body.appendChild(modal);
+        }
+
+        function scrollToStage(stageId) {
+            showStage(stageId);
+        }
+        
+        function restartGame() {
+            // Clear all localStorage data
+            localStorage.removeItem('userProgress');
+            localStorage.removeItem('userSubmissions');
+            
+            // Reload the page to start fresh
+            location.reload();
+        }
+
+        window.addEventListener('load', () => {
+            // Close modal when clicking backdrop
+            const modalWrapper = document.getElementById('modalWrapper');
+            modalWrapper.addEventListener('click', (e) => {
+                if (e.target === modalWrapper) {
+                    hideStage();
+                }
+            });
+            
+            setTimeout(() => {
+                if (Object.keys(userProgress).length === 7) {
+                    showVictory();
+                }
+            }, 500);
+        });
+
+        // Initialize UI
+        initializeUI();
+        
+        // ===== MATRIX RAIN EFFECT =====
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const katakana = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+        const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const nums = '0123456789';
+        const alphabet = katakana + latin + nums;
+        
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+        
+        for (let i = 0; i < columns; i++) {
+            drops[i] = Math.random() * -100;
+        }
+        
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#00ff88';
+            ctx.font = fontSize + 'px monospace';
+            
+            for (let i = 0; i < drops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        
+        setInterval(drawMatrix, 35);
+        
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+        
+        // ===== SOUND EFFECTS =====
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSuccessSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 523.25; // C5
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+            
+            setTimeout(() => {
+                const osc2 = audioContext.createOscillator();
+                const gain2 = audioContext.createGain();
+                osc2.connect(gain2);
+                gain2.connect(audioContext.destination);
+                osc2.frequency.value = 659.25; // E5
+                gain2.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                osc2.start(audioContext.currentTime);
+                osc2.stop(audioContext.currentTime + 0.5);
+            }, 150);
+        }
+        
+        function playUnlockSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'triangle';
+            oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.3);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+        
+        function playVictorySound() {
+            const notes = [523.25, 587.33, 659.25, 783.99, 880.00];
+            notes.forEach((freq, index) => {
+                setTimeout(() => {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                    osc.start(audioContext.currentTime);
+                    osc.stop(audioContext.currentTime + 0.4);
+                }, index * 100);
+            });
+        }
+        
+        // ===== CONFETTI EFFECT =====
+        function createConfetti() {
+            const colors = ['#00ff88', '#ffcc00', '#ff00ff', '#00ffff', '#ff0000', '#00ff00'];
+            const confettiCount = 150;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * window.innerWidth + 'px';
+                    confetti.style.top = '-10px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 10);
+            }
+        }
+        
+        // ===== NUMBER COUNT UP ANIMATION =====
+        function animateValue(id, start, end, duration) {
+            const obj = document.getElementById(id);
+            const range = end - start;
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const value = Math.floor(progress * range + start);
+                obj.textContent = value;
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            requestAnimationFrame(update);
+        }
+    </script>
+
+    <script>
+        // Override updateUI to use animated counting
+        const originalUpdateUI = updateUI;
+        updateUI = function() {
+            const completed = Object.keys(userProgress).length;
+            const prevCompleted = parseInt(document.getElementById('completed').textContent) || 0;
+            
+            if (completed !== prevCompleted) {
+                animateValue('completed', prevCompleted, completed, 500);
+            }
+            
+            document.getElementById('progressFill').style.width = (completed / 7) * 100 + '%';
+            document.getElementById('progressFill').textContent = Math.round((completed / 7) * 100) + '%';
+            
+            let totalScore = 0;
+            for (const [stage, done] of Object.entries(userProgress)) {
+                if (done) totalScore += STAGE_POINTS[stage] || 0;
+            }
+            const prevScore = parseInt(document.getElementById('totalScore').textContent) || 0;
+            if (totalScore !== prevScore) {
+                animateValue('totalScore', prevScore, totalScore, 500);
+            }
+            
+            stages.forEach((stage, idx) => {
+                const card = document.getElementById(`card-${stage.id}`);
+                const isLocked = idx > 0 && !userProgress[stages[idx - 1].id];
+                const isCompleted = userProgress[stage.id];
+                const wasLocked = card.classList.contains('locked');
+                
+                if (wasLocked && !isLocked) {
+                    showUnlockNotification(stage.title);
+                    playUnlockSound();
+                }
+                
+                if (isLocked) {
+                    card.classList.add('locked');
+                } else {
+                    card.classList.remove('locked');
+                    card.onclick = () => showStage(stage.id);
+                }
+                
+                let status = isLocked ? 'locked' : isCompleted ? 'completed' : 'available';
+                let statusText = isLocked ? '🔒 LOCKED' : isCompleted ? '✅ COMPLETED' : '🔓 AVAILABLE';
+                
+                const statusBadge = card.querySelector('.status-badge');
+                statusBadge.className = `status-badge status-${status}`;
+                statusBadge.textContent = statusText;
+            });
+            
+            document.getElementById('masterSection').style.display = completed === 6 ? 'block' : 'none';
+        };
+        
+        // Override submitFlag to add sound
+        const originalSubmitFlag = submitFlag;
+        submitFlag = async function(stageId) {
+            const flagInput = document.getElementById(`flag-${stageId}`);
+            const feedback = document.getElementById(`feedback-${stageId}`);
+            const flag = flagInput.value.trim();
+            
+            if (!flag) {
+                feedback.textContent = 'Please enter a flag!';
+                feedback.classList.add('error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/validate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ stage: stageId, flag: flag })
+                });
+                
+                const result = await response.json();
+                
+                if (result.correct) {
+                    playSuccessSound();
+                    userProgress[stageId] = true;
+                    localStorage.setItem('userProgress', JSON.stringify(userProgress));
+                    feedback.textContent = '✅ Correct! Moving on...';
+                    feedback.classList.remove('error');
+                    feedback.classList.add('success');
+                    flagInput.disabled = true;
+                    setTimeout(() => {
+                        hideStage();
+                        updateUI();
+                        if (Object.keys(userProgress).length === 7) {
+                            setTimeout(() => {
+                                createConfetti();
+                                playVictorySound();
+                                showVictory();
+                            }, 500);
+                        }
+                    }, 1500);
+                } else {
+                    feedback.textContent = '❌ Incorrect flag. Try again!';
+                    feedback.classList.add('error');
+                }
+            } catch (error) {
+                feedback.textContent = '⚠️ Error: ' + error.message;
+                feedback.classList.add('error');
+            }
+        };
+    </script>
+
+    <style>
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</body>
+</html>

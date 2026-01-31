@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>About - Operation: Shadow Extract</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 100%);
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        nav {
+            background: rgba(0, 255, 136, 0.05);
+            border-bottom: 2px solid #00ff88;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        nav ul {
+            max-width: 1200px;
+            margin: 0 auto;
+            list-style: none;
+            padding: 0 20px;
+            display: flex;
+            gap: 30px;
+        }
+        
+        nav a {
+            color: #00ff88;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        nav a:hover {
+            color: #ffcc00;
+            text-shadow: 0 0 10px #ffcc00;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 2px solid #00ff88;
+            margin: 0 0 40px 0;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin: 0;
+            text-shadow: 0 0 10px #00ff88;
+        }
+        
+        h2 {
+            color: #ffcc00;
+            font-size: 1.8em;
+            margin: 40px 0 20px 0;
+            border-bottom: 2px solid #ffcc00;
+            padding-bottom: 10px;
+        }
+        
+        .story-section {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid #00ff88;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+        
+        .story-section p {
+            margin: 15px 0;
+            color: #94a3b8;
+        }
+        
+        .story-section strong {
+            color: #88ffcc;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .info-card {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #00ff88;
+            padding: 25px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.3);
+            border-color: #ffcc00;
+        }
+        
+        .info-card h3 {
+            color: #ffcc00;
+            font-size: 1.4em;
+            margin: 0 0 15px 0;
+        }
+        
+        .info-card p {
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+        
+        .scoring-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #00ff88;
+        }
+        
+        .scoring-table th, .scoring-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #00ff88;
+        }
+        
+        .scoring-table th {
+            background: rgba(0, 255, 136, 0.1);
+            color: #ffcc00;
+            font-weight: bold;
+        }
+        
+        .scoring-table tr:hover {
+            background: rgba(0, 255, 136, 0.05);
+        }
+        
+        .difficulty-easy {
+            color: #4ade80;
+        }
+        
+        .difficulty-medium {
+            color: #ffcc00;
+        }
+        
+        .difficulty-hard {
+            color: #ef4444;
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature-item {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid #00ff88;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .feature-item strong {
+            color: #ffcc00;
+        }
+        
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+        
+        .timeline-item {
+            margin: 30px 0;
+            padding-left: 40px;
+            position: relative;
+        }
+        
+        .timeline-item:before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            background: #00ff88;
+            border: 2px solid #ffcc00;
+            border-radius: 50%;
+        }
+        
+        .timeline-item:after {
+            content: "";
+            position: absolute;
+            left: 8px;
+            top: 20px;
+            width: 4px;
+            height: calc(100% + 30px);
+            background: #00ff88;
+        }
+        
+        .timeline-item:last-child:after {
+            display: none;
+        }
+        
+        .timeline-item h3 {
+            color: #ffcc00;
+            margin: 0 0 5px 0;
+        }
+        
+        .timeline-item p {
+            color: #94a3b8;
+            margin: 5px 0;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            border-top: 2px solid #00ff88;
+            margin-top: 60px;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">🏠 Home</a></li>
+            <li><a href="/challenges">🎯 Challenges</a></li>
+            <li><a href="/resources">📚 Resources</a></li>
+            <li><a href="/leaderboard">🏆 Leaderboard</a></li>
+            <li><a href="/about">ℹ️ About</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>ℹ️ ABOUT OPERATION: SHADOW EXTRACT</h1>
+            <p style="color: #88ffcc; margin: 10px 0;">Learn about this cybersecurity challenge</p>
+        </header>
+
+        <div class="story-section">
+            <h2 style="margin-top: 0; border: none;">The Mission</h2>
+            <p>In 2026, intelligence agencies worldwide have detected suspicious encrypted communications flowing through underground networks. Critical data has been hidden using advanced steganography techniques - the art of concealing messages in plain sight.</p>
+            
+            <p><strong>Your mission:</strong> Become a digital forensics expert. Extract hidden messages from 6 stages of escalating difficulty, decrypt classic ciphers, and analyze image metadata. Only those who complete all stages will achieve the elite <strong>AGENT ABEER</strong> designation.</p>
+            
+            <p>This is not just a game - it's a training ground for future cybersecurity professionals. Master the techniques used by security researchers, forensic investigators, and ethical hackers around the world.</p>
+        </div>
+
+        <h2>Challenge Overview</h2>
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>🎯 6 Main Stages</h3>
+                <p>Progress through difficulty levels from easy warmup to medium-difficulty challenges. Each stage teaches a new technique in digital forensics and cryptography.</p>
+            </div>
+            <div class="info-card">
+                <h3>🔑 Master Key Final</h3>
+                <p>Complete all 6 stages to unlock the final Master Key challenge. Combine all learned skills for the ultimate test.</p>
+            </div>
+            <div class="info-card">
+                <h3>🏅 Scoring System</h3>
+                <p>Earn points for each solved stage. Track your progress and compete on the global leaderboard. Maximum possible score: 850 points.</p>
+            </div>
+            <div class="info-card">
+                <h3>💾 Progress Persistence</h3>
+                <p>Your progress is automatically saved in your browser. Close and reopen the challenges anytime - your progress remains intact.</p>
+            </div>
+        </div>
+
+        <h2>Scoring Breakdown</h2>
+        <table class="scoring-table">
+            <thead>
+                <tr>
+                    <th>Stage</th>
+                    <th>Challenge</th>
+                    <th>Difficulty</th>
+                    <th>Points</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>0</td>
+                    <td>Base64 Warmup</td>
+                    <td><span class="difficulty-easy">EASY</span></td>
+                    <td>50</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>LSB Steganography</td>
+                    <td><span class="difficulty-medium">MEDIUM</span></td>
+                    <td>100</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>PNG Metadata</td>
+                    <td><span class="difficulty-medium">MEDIUM</span></td>
+                    <td>150</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>EXIF Location Data</td>
+                    <td><span class="difficulty-medium">MEDIUM</span></td>
+                    <td>100</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>Hidden Pattern Detection</td>
+                    <td><span class="difficulty-medium">MEDIUM</span></td>
+                    <td>100</td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td>Caesar Cipher</td>
+                    <td><span class="difficulty-medium">MEDIUM</span></td>
+                    <td>100</td>
+                </tr>
+                <tr>
+                    <td>Master</td>
+                    <td>Final Challenge - Agent Abeer</td>
+                    <td><span class="difficulty-hard">LEGENDARY</span></td>
+                    <td>300</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>Key Features</h2>
+        <div class="feature-list">
+            <div class="feature-item">
+                <strong>🌐 Browser-Based</strong><br/>
+                No installation needed. Works on any device with a web browser.
+            </div>
+            <div class="feature-item">
+                <strong>📱 Responsive Design</strong><br/>
+                Challenge on desktop, tablet, or mobile - seamless experience everywhere.
+            </div>
+            <div class="feature-item">
+                <strong>🎮 Game-Like Experience</strong><br/>
+                Unlock achievements, track progress, unlock Agent Abeer designation.
+            </div>
+            <div class="feature-item">
+                <strong>📚 Built-in Resources</strong><br/>
+                Integrated guides and tool recommendations for each challenge.
+            </div>
+            <div class="feature-item">
+                <strong>🔒 Private Progress</strong><br/>
+                All progress saved locally in your browser. No account required.
+            </div>
+            <div class="feature-item">
+                <strong>🎯 Guided Learning</strong><br/>
+                Each stage includes explanations of the technique being tested.
+            </div>
+        </div>
+
+        <h2>What You'll Learn</h2>
+        <div class="story-section">
+            <h3 style="color: #ffcc00; margin-top: 0;">Steganography & Cryptography Fundamentals</h3>
+            <ul style="color: #94a3b8; line-height: 1.8;">
+                <li><strong>Base64 Encoding:</strong> Data encoding standard for transmission</li>
+                <li><strong>LSB Steganography:</strong> Hiding data in image bit planes</li>
+                <li><strong>Metadata Analysis:</strong> Extracting hidden information from files</li>
+                <li><strong>EXIF Data:</strong> Privacy implications of photo metadata</li>
+                <li><strong>Pattern Recognition:</strong> Detecting anomalies in visual data</li>
+                <li><strong>Caesar Cipher:</strong> Classic encryption and brute-force breaking</li>
+            </ul>
+        </div>
+
+        <h2>Real-World Applications</h2>
+        <div class="story-section">
+            <p><strong>Digital Forensics:</strong> Security investigators use these techniques to uncover hidden evidence in criminal investigations.</p>
+            
+            <p><strong>Malware Analysis:</strong> Malware often hides payloads using steganography. Analysts must detect and extract hidden code.</p>
+            
+            <p><strong>Data Loss Prevention:</strong> Organizations monitor for unauthorized data exfiltration using steganography techniques.</p>
+            
+            <p><strong>Photography Privacy:</strong> EXIF data in photos can reveal locations, device info, and timestamps. Always strip metadata before sharing.</p>
+            
+            <p><strong>Secure Communication:</strong> Understanding steganography helps design secure systems that protect sensitive information.</p>
+        </div>
+
+        <h2>Challenge Philosophy</h2>
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>🧠 Problem Solving</h3>
+                <p>Challenges are designed to teach critical thinking. Each stage builds on previous knowledge, creating a progression path from novice to expert.</p>
+            </div>
+            <div class="info-card">
+                <h3>🔬 Hands-On Learning</h3>
+                <p>Rather than reading theory, you actively analyze real challenges using professional tools. Learning by doing builds stronger understanding.</p>
+            </div>
+            <div class="info-card">
+                <h3>🌱 Beginner-Friendly</h3>
+                <p>Stage 0 is an easy warmup. No prior knowledge assumed. Detailed resources guide you through each technique.</p>
+            </div>
+            <div class="info-card">
+                <h3>⚡ Time Flexible</h3>
+                <p>Work at your own pace. Challenges can be solved in any order (respecting stage locks). Progress is saved automatically.</p>
+            </div>
+        </div>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="story-section">
+            <h3 style="color: #ffcc00; margin-top: 0;">Q: Do I need prior hacking experience?</h3>
+            <p style="margin-top: 0;"><strong>A:</strong> No! This CTF is designed for beginners. Stage 0 is a simple warmup, and detailed resources guide each challenge.</p>
+
+            <h3 style="color: #ffcc00;">Q: Can I get hints if I'm stuck?</h3>
+            <p><strong>A:</strong> Yes! The Resources page provides tools, guides, and stage-specific hints. Each challenge also includes hints on the page.</p>
+
+            <h3 style="color: #ffcc00;">Q: What if I get the flag wrong?</h3>
+            <p><strong>A:</strong> Try again! The system will tell you if your flag is incorrect. Common issues: wrong formatting, extra spaces, case sensitivity. Try variations.</p>
+
+            <h3 style="color: #ffcc00;">Q: How long does it take to complete?</h3>
+            <p><strong>A:</strong> Most players complete the 6 main stages in 1-3 hours depending on familiarity with the tools. The Master Key takes additional time.</p>
+
+            <h3 style="color: #ffcc00;">Q: Can I restart and try again?</h3>
+            <p><strong>A:</strong> Yes! Click "Play Again" from the victory screen or refresh your browser to reset progress.</p>
+
+            <h3 style="color: #ffcc00;">Q: What is the Master Key challenge?</h3>
+            <p><strong>A:</strong> A final challenge that combines techniques from all 6 stages. It's significantly harder and worth 300 points.</p>
+        </div>
+
+        <h2>Technical Information</h2>
+        <div class="story-section">
+            <p><strong>Platform:</strong> Flask-based web application running locally on your machine or a server.</p>
+            <p><strong>Frontend:</strong> HTML5, CSS3, and vanilla JavaScript. No heavy frameworks - fast and efficient.</p>
+            <p><strong>Backend:</strong> Flask Python server validating submissions and managing progress.</p>
+            <p><strong>Data Storage:</strong> Browser localStorage for progress persistence (no database required).</p>
+            <p><strong>Browser Support:</strong> All modern browsers (Chrome, Firefox, Safari, Edge)</p>
+        </div>
+
+        <h2>Author's Note</h2>
+        <div class="story-section" style="background: rgba(255, 204, 0, 0.05); border-color: #ffcc00;">
+            <p style="font-style: italic;">This challenge was created to teach real cybersecurity concepts through practical, hands-on experience. The techniques you learn here are used by security professionals worldwide.</p>
+            
+            <p>Whether you're preparing for a cybersecurity career, curious about digital forensics, or just enjoy puzzles, this platform offers genuine learning value. Master these skills and you'll understand how to protect digital information in the modern world.</p>
+            
+            <p><strong>Welcome to Operation: Shadow Extract. Your mission starts now.</strong></p>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 OPERATION: SHADOW EXTRACT | About Page</p>
+    </footer>
+</body>
+</html>

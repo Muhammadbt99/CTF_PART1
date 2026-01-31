@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Leaderboard - Operation: Shadow Extract</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 100%);
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        nav {
+            background: rgba(0, 255, 136, 0.05);
+            border-bottom: 2px solid #00ff88;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        nav ul {
+            max-width: 1200px;
+            margin: 0 auto;
+            list-style: none;
+            padding: 0 20px;
+            display: flex;
+            gap: 30px;
+        }
+        
+        nav a {
+            color: #00ff88;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        nav a:hover {
+            color: #ffcc00;
+            text-shadow: 0 0 10px #ffcc00;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 2px solid #00ff88;
+            margin: 0 0 40px 0;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin: 0;
+            text-shadow: 0 0 10px #00ff88;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin: 30px 0;
+            border-bottom: 2px solid #00ff88;
+        }
+        
+        .tab-button {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid #00ff88;
+            color: #00ff88;
+            padding: 12px 25px;
+            cursor: pointer;
+            border-radius: 5px 5px 0 0;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            transition: all 0.3s;
+            border-bottom: none;
+        }
+        
+        .tab-button:hover {
+            background: rgba(0, 255, 136, 0.2);
+        }
+        
+        .tab-button.active {
+            background: rgba(0, 255, 136, 0.2);
+            color: #ffcc00;
+            border-color: #ffcc00;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #00ff88;
+            margin: 20px 0;
+        }
+        
+        .leaderboard-table th {
+            background: rgba(0, 255, 136, 0.15);
+            color: #ffcc00;
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid #00ff88;
+            font-weight: bold;
+        }
+        
+        .leaderboard-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.1);
+        }
+        
+        .leaderboard-table tr:hover {
+            background: rgba(0, 255, 136, 0.05);
+        }
+        
+        .rank {
+            font-weight: bold;
+            color: #ffcc00;
+            font-size: 1.1em;
+            text-align: center;
+            width: 50px;
+        }
+        
+        .rank-1 {
+            background: rgba(255, 215, 0, 0.1);
+            color: #ffd700;
+        }
+        
+        .rank-2 {
+            background: rgba(192, 192, 192, 0.1);
+            color: #c0c0c0;
+        }
+        
+        .rank-3 {
+            background: rgba(205, 127, 50, 0.1);
+            color: #cd7f32;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            border: 1px solid #00ff88;
+        }
+        
+        .status-complete {
+            background: rgba(74, 222, 128, 0.2);
+            color: #4ade80;
+            border-color: #4ade80;
+        }
+        
+        .status-incomplete {
+            background: rgba(100, 100, 100, 0.2);
+            color: #888;
+            border-color: #666;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px dashed #00ff88;
+            border-radius: 10px;
+            color: #94a3b8;
+        }
+        
+        .my-score {
+            background: rgba(0, 255, 136, 0.05);
+            border: 2px solid #00ff88;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .my-score h2 {
+            color: #ffcc00;
+            margin: 0 0 20px 0;
+            font-size: 2em;
+        }
+        
+        .my-score .score {
+            font-size: 3em;
+            color: #00ff88;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 0 0 10px #00ff88;
+        }
+        
+        .my-score .progress-text {
+            color: #88ffcc;
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #00ff88;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            color: #ffcc00;
+            margin: 0 0 10px 0;
+            font-size: 1.2em;
+        }
+        
+        .stat-card .value {
+            color: #4ade80;
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .stat-card p {
+            color: #94a3b8;
+            margin: 0;
+            font-size: 0.9em;
+        }
+        
+        .submission-details {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid #00ff88;
+            border-radius: 5px;
+        }
+        
+        .submission-details strong {
+            color: #ffcc00;
+        }
+        
+        .footer-note {
+            text-align: center;
+            padding: 30px 20px;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 40px;
+            border-top: 1px solid #00ff88;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">🏠 Home</a></li>
+            <li><a href="/challenges">🎯 Challenges</a></li>
+            <li><a href="/resources">📚 Resources</a></li>
+            <li><a href="/leaderboard">🏆 Leaderboard</a></li>
+            <li><a href="/about">ℹ️ About</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>🏆 LEADERBOARD</h1>
+            <p style="color: #88ffcc; margin: 10px 0;">Track your progress and view all submissions</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('personal')">📊 MY PROGRESS</button>
+            <button class="tab-button" onclick="switchTab('submissions')">📋 MY SUBMISSIONS</button>
+            <button class="tab-button" onclick="switchTab('statistics')">📈 STATISTICS</button>
+        </div>
+
+        <!-- Personal Score Tab -->
+        <div id="personal" class="tab-content active">
+            <div class="my-score" id="myScoreCard">
+                <h2>Current Score</h2>
+                <div class="score" id="displayScore">0</div>
+                <div class="progress-text"><span id="completedStages">0</span>/7 Stages Completed</div>
+                <div style="margin-top: 20px;">
+                    <a href="/challenges" style="background: linear-gradient(135deg, #00ff88, #ffcc00); color: black; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; text-decoration: none; display: inline-block;">Continue Challenges</a>
+                </div>
+            </div>
+
+            <div style="background: rgba(0, 255, 136, 0.05); border: 1px solid #00ff88; padding: 25px; border-radius: 10px;">
+                <h2 style="color: #ffcc00; margin-top: 0;">Stage Completion Status</h2>
+                <div id="stageProgress"></div>
+            </div>
+        </div>
+
+        <!-- Submissions Tab -->
+        <div id="submissions" class="tab-content">
+            <h2 style="color: #ffcc00;">Recent Submissions</h2>
+            <div id="submissionsContainer"></div>
+        </div>
+
+        <!-- Statistics Tab -->
+        <div id="statistics" class="tab-content">
+            <h2 style="color: #ffcc00;">Challenge Statistics</h2>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <h3>Total Attempts</h3>
+                    <div class="value" id="totalAttempts">0</div>
+                    <p>Submissions made</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Success Rate</h3>
+                    <div class="value" id="successRate">0%</div>
+                    <p>Correct submissions</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Completion %</h3>
+                    <div class="value" id="completionPercentage">0%</div>
+                    <p>Stages solved</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Max Points</h3>
+                    <div class="value">850</div>
+                    <p>Available points</p>
+                </div>
+            </div>
+
+            <div style="background: rgba(0, 255, 136, 0.05); border: 1px solid #00ff88; padding: 25px; border-radius: 10px; margin-top: 30px;">
+                <h3 style="color: #ffcc00; margin-top: 0;">Scoring Breakdown</h3>
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>Stage</th>
+                            <th>Challenge</th>
+                            <th>Points</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scoringTable">
+                        <tr>
+                            <td>0</td>
+                            <td>Base64 Warmup</td>
+                            <td>50</td>
+                            <td><span class="status-badge status-incomplete">Not Started</span></td>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>LSB Steganography</td>
+                            <td>100</td>
+                            <td><span class="status-badge status-incomplete">Not Started</span></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>PNG Metadata</td>
+                            <td>150</td>
+                            <td><span class="status-badge status-incomplete">Not Started</span></td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>EXIF Location Data</td>
+                            <td>100</td>
+                            <td><span class="status-badge status-incomplete">Not Started</span></td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>Hidden Pattern Detection</td>
+                            <td>100</td>
+                            <td><span class="status-badge status-incomplete">Not Started</span></td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>Caesar Cipher</td>
+                            <td>100</td>
+                            <td><span class="status-badge status-incomplete">Not Started</span></td>
+                        </tr>
+                        <tr>
+                            <td>Master</td>
+                            <td>Final Challenge - Agent Abeer</td>
+                            <td>300</td>
+                            <td><span class="status-badge status-incomplete">Not Started</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            <p>All data is stored locally in your browser. Refresh the page to reload your progress.</p>
+            <p>Complete all 7 challenges to unlock the AGENT ABEER designation!</p>
+        </div>
+    </div>
+
+    <script>
+        const STAGE_POINTS = {
+            stage0: 50, stage1: 100, stage2: 150,
+            stage3: 100, stage4: 100, stage5: 100, master: 300
+        };
+
+        const stages = [
+            { id: 'stage0', name: 'Base64 Warmup' },
+            { id: 'stage1', name: 'LSB Steganography' },
+            { id: 'stage2', name: 'PNG Metadata' },
+            { id: 'stage3', name: 'EXIF Location Data' },
+            { id: 'stage4', name: 'Hidden Pattern Detection' },
+            { id: 'stage5', name: 'Caesar Cipher' },
+            { id: 'master', name: 'Final Challenge - Agent Abeer' }
+        ];
+
+        let userProgress = JSON.parse(localStorage.getItem('userProgress')) || {};
+        let userSubmissions = JSON.parse(localStorage.getItem('userSubmissions')) || {};
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function updatePersonalScore() {
+            let totalScore = 0;
+            let completedCount = 0;
+
+            for (const [stage, done] of Object.entries(userProgress)) {
+                if (done) {
+                    completedCount++;
+                    totalScore += STAGE_POINTS[stage] || 0;
+                }
+            }
+
+            document.getElementById('displayScore').textContent = totalScore;
+            document.getElementById('completedStages').textContent = completedCount;
+
+            // Stage progress
+            const progressHtml = stages.map((stage, idx) => {
+                const isCompleted = userProgress[stage.id];
+                const statusClass = isCompleted ? 'status-complete' : 'status-incomplete';
+                const statusText = isCompleted ? '✅ COMPLETED' : '⏳ NOT STARTED';
+                return `
+                    <div style="margin: 15px 0; padding: 12px; background: rgba(0, 0, 0, 0.3); border-radius: 5px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong style="color: #ffcc00;">Stage ${idx}: ${stage.name}</strong>
+                            <br/>
+                            <span style="color: #94a3b8;">+${STAGE_POINTS[stage.id]} points</span>
+                        </div>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('stageProgress').innerHTML = progressHtml;
+        }
+
+        function updateSubmissions() {
+            const container = document.getElementById('submissionsContainer');
+            let allSubmissions = [];
+
+            stages.forEach(stage => {
+                // Fetch from localStorage or create empty
+                const submissions = userSubmissions[stage.id] || [];
+                submissions.forEach(sub => {
+                    allSubmissions.push({
+                        stage: stage.id,
+                        stageName: stage.name,
+                        ...sub
+                    });
+                });
+            });
+
+            if (allSubmissions.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p>No submissions yet. Start solving challenges to see your submission history!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort by timestamp (newest first)
+            allSubmissions.sort((a, b) => {
+                const timeA = new Date(a.timestamp || 0).getTime();
+                const timeB = new Date(b.timestamp || 0).getTime();
+                return timeB - timeA;
+            });
+
+            const submissionsHtml = allSubmissions.map((sub, idx) => {
+                const statusClass = sub.correct ? 'status-complete' : 'status-incomplete';
+                const statusText = sub.correct ? '✅ CORRECT' : '❌ INCORRECT';
+                const timeStr = sub.timestamp ? new Date(sub.timestamp).toLocaleString() : 'Unknown time';
+
+                return `
+                    <div class="submission-details">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong style="color: #ffcc00;">${sub.stageName}</strong>
+                                <br/>
+                                <span style="color: #666;">Flag: <code style="background: rgba(0,0,0,0.5); padding: 2px 5px;">${sub.flag || 'N/A'}</code></span>
+                                <br/>
+                                <span style="color: #666; font-size: 0.9em;">${timeStr}</span>
+                            </div>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = submissionsHtml;
+        }
+
+        function updateStatistics() {
+            const submissions = userSubmissions;
+            let totalAttempts = 0;
+            let correctSubmissions = 0;
+
+            stages.forEach(stage => {
+                const stageSubmissions = submissions[stage.id] || [];
+                totalAttempts += stageSubmissions.length;
+                correctSubmissions += stageSubmissions.filter(s => s.correct).length;
+            });
+
+            const successRate = totalAttempts > 0 ? Math.round((correctSubmissions / totalAttempts) * 100) : 0;
+            const completedCount = Object.values(userProgress).filter(v => v).length;
+            const completionPercentage = Math.round((completedCount / 7) * 100);
+
+            document.getElementById('totalAttempts').textContent = totalAttempts;
+            document.getElementById('successRate').textContent = successRate + '%';
+            document.getElementById('completionPercentage').textContent = completionPercentage + '%';
+
+            // Update scoring table status
+            const tbody = document.querySelector('#scoringTable');
+            tbody.innerHTML = stages.map((stage, idx) => {
+                const isCompleted = userProgress[stage.id];
+                const statusClass = isCompleted ? 'status-complete' : 'status-incomplete';
+                const statusText = isCompleted ? '✅ COMPLETED' : '⏳ NOT STARTED';
+                return `
+                    <tr>
+                        <td>${idx}</td>
+                        <td>${stage.name}</td>
+                        <td>${STAGE_POINTS[stage.id]}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function initializeLeaderboard() {
+            updatePersonalScore();
+            updateSubmissions();
+            updateStatistics();
+        }
+
+        window.addEventListener('load', initializeLeaderboard);
+        window.addEventListener('storage', initializeLeaderboard); // Update if localStorage changes in another tab
+    </script>
+</body>
+</html>
