@@ -640,8 +640,6 @@
             <li><a href="/">🏠 Home</a></li>
             <li><a href="/challenges">🎯 Challenges</a></li>
             <li><a href="/resources">📚 Resources</a></li>
-            <li><a href="/leaderboard">🏆 Leaderboard</a></li>
-            <li><a href="/about">ℹ️ About</a></li>
         </ul>
     </nav>
 
@@ -792,8 +790,8 @@
                         <strong>What is a Caesar Cipher?</strong><br/>
                         The Caesar cipher shifts each letter by N positions in the alphabet. ROT13 is a Caesar cipher with shift 13. It's easy to break by trying all 26 possible shifts. While not cryptographically secure, it demonstrates fundamental encryption concepts.
                     </div>
-                    <p><strong>Encrypted Message:</strong> khoor zruog</p>
-                    <p>Try all 26 shifts using CyberChef, an online Caesar cipher tool, or decode manually.</p>
+                    <p><strong>Encrypted Flag:</strong> <code>iodj{fdhvdu_vkliw}</code></p>
+                    <p>Decrypt this message using CyberChef, an online Caesar cipher tool, or decode manually. The decrypted text is your flag!</p>
                 `
             },
             {
@@ -804,13 +802,22 @@
                 description: 'Unlock AGENT ABEER status.',
                 content: `
                     <div class="hint-box">
-                        <strong>💡 HINT:</strong> Combine knowledge from all 6 stages. The master key combines multiple techniques.
+                        <strong>💡 HINT:</strong> This image contains THREE layers of hidden data. You must extract all layers and combine them to solve the final puzzle.
                     </div>
                     <div class="explanation">
-                        <strong>You've proven yourself a master of digital forensics.</strong><br/>
-                        You've extracted data from steganography, broken encryption, and analyzed metadata. Now solve the final puzzle that combines all these skills. This is the ultimate test of your abilities.
+                        <strong>The Ultimate Challenge: Multi-Layer Steganography</strong><br/>
+                        This final image is not like the others. It contains data hidden in multiple ways simultaneously:
+                        <ul>
+                            <li><strong>Layer 1:</strong> LSB data hidden in the blue channel (use Stegsolve or LSB extractors)</li>
+                            <li><strong>Layer 2:</strong> PNG metadata containing clues (use exiftool or metadata viewers)</li>
+                            <li><strong>Layer 3:</strong> A hidden text field in the image metadata that directly hints at the answer</li>
+                        </ul>
                     </div>
-                    <p style="color: #ffcc00; font-weight: bold;">The master key requires integrating knowledge from all previous challenges. Think about what you've learned...</p>
+                    <img src="/master.png" alt="Master Challenge" class="challenge-image" style="max-width: 400px;">
+                    <div style="background: rgba(255, 204, 0, 0.1); border-left: 3px solid #ffcc00; padding: 15px; margin: 20px 0; border-radius: 5px;">
+                        <p style="margin: 0; color: #ffcc00; font-weight: bold;">🎯 YOUR MISSION:</p>
+                        <p style="margin: 10px 0 0 0; color: #94a3b8;">Download the master.png image. Extract data from EACH hidden layer. The layers will provide clues that lead to the final flag. You've learned all the techniques - now use them all at once!</p>
+                    </div>
                 `
             }
         ];

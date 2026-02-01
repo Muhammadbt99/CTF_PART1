@@ -18,7 +18,7 @@ CORRECT_FLAGS = {
     'stage3': 'flag{exif_location}',
     'stage4': 'flag{hidden_pattern}',
     'stage5': 'flag{caesar_shift}',
-    'master': 'flag{agent_abeer_unlocked}'
+    'master': 'flag{master_extraction_complete}'
 }
 
 STAGE_POINTS = {
@@ -86,18 +86,6 @@ def challenges():
 def resources():
     """Serve the resources page"""
     with open('resources.html', 'r', encoding='utf-8') as f:
-        return f.read()
-
-@app.route('/about')
-def about():
-    """Serve the about page"""
-    with open('about.html', 'r', encoding='utf-8') as f:
-        return f.read()
-
-@app.route('/leaderboard')
-def leaderboard_page():
-    """Serve the leaderboard page"""
-    with open('leaderboard.html', 'r', encoding='utf-8') as f:
         return f.read()
 
 @app.route('/api/validate', methods=['POST'])
@@ -168,23 +156,6 @@ def get_submissions():
     """Get all submissions (for admin/monitoring)"""
     submissions = load_submissions()
     return jsonify(submissions)
-
-@app.route('/api/leaderboard')
-def get_leaderboard_api():
-    """
-    Get leaderboard stats (API endpoint for JSON)
-    """
-    submissions = load_submissions()
-    
-    # Calculate stats
-    stats = {
-        'total_attempts': sum(len(v) for v in submissions.values()),
-        'correct_submissions': sum(sum(1 for s in v if s['correct']) for v in submissions.values()),
-        'stages_solved': {stage: any(s['correct'] for s in subs) for stage, subs in submissions.items()},
-        'points': sum(STAGE_POINTS[stage] for stage, subs in submissions.items() if subs and any(s['correct'] for s in subs))
-    }
-    
-    return jsonify(stats)
 
 @app.route('/api/hint/<stage>')
 def get_hint(stage):

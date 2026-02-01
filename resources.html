@@ -222,8 +222,6 @@
             <li><a href="/">🏠 Home</a></li>
             <li><a href="/challenges">🎯 Challenges</a></li>
             <li><a href="/resources">📚 Resources</a></li>
-            <li><a href="/leaderboard">🏆 Leaderboard</a></li>
-            <li><a href="/about">ℹ️ About</a></li>
         </ul>
     </nav>
 
@@ -235,24 +233,6 @@
 
         <h2>Online Tools (No Installation Required)</h2>
         <div class="tool-grid">
-            <div class="tool-card">
-                <h3>🔧 CyberChef</h3>
-                <p>Versatile data converter supporting 300+ operations including Base64, Caesar cipher, data extraction, and more.</p>
-                <a href="https://gchq.github.io/CyberChef/" target="_blank" class="tool-link">Open CyberChef</a>
-            </div>
-            
-            <div class="tool-card">
-                <h3>🖼️ Online Stegsolve</h3>
-                <p>Browser-based image steganography tool. Analyze color channels, LSBs, and detect hidden data in images.</p>
-                <a href="https://www.javawebstart.com/stegsolve/" target="_blank" class="tool-link">Open Stegsolve</a>
-            </div>
-            
-            <div class="tool-card">
-                <h3>📸 Image Metadata Viewer</h3>
-                <p>Extract PNG metadata, EXIF, IPTC, and XMP data from images. No upload to external servers.</p>
-                <a href="https://exif.regex.info/exif.cgi" target="_blank" class="tool-link">View Metadata</a>
-            </div>
-            
             <div class="tool-card">
                 <h3>🔐 Base64 Decoder</h3>
                 <p>Quick Base64 encoding and decoding. Useful for the first stage warmup challenge.</p>
@@ -266,9 +246,15 @@
             </div>
             
             <div class="tool-card">
-                <h3>📊 Hex Editor</h3>
-                <p>View file binary content in hexadecimal. Useful for analyzing image structure and finding metadata chunks.</p>
-                <a href="https://hexed.it/" target="_blank" class="tool-link">Open Hex Editor</a>
+                <h3>📸 Image Metadata Viewer</h3>
+                <p>Extract PNG metadata, EXIF, IPTC, and XMP data from images. No upload to external servers.</p>
+                <a href="https://metadataview.com/results" target="_blank" class="tool-link">View Metadata</a>
+            </div>
+            
+            <div class="tool-card">
+                <h3>🖼️ StegOnline</h3>
+                <p>Browser-based image steganography tool. Analyze color channels, LSBs, and detect hidden data in images.</p>
+                <a href="https://georgeom.net/StegOnline/upload" target="_blank" class="tool-link">Open StegOnline</a>
             </div>
         </div>
 
@@ -303,7 +289,7 @@
                 <p><strong>Skill:</strong> Data encoding recognition</p>
                 <ul>
                     <li>Look for Base64 patterns (alphanumeric + /+=)</li>
-                    <li>Use CyberChef or online decoders</li>
+                    <li>Use online decoders</li>
                     <li>Tip: Base64 is padding with = at the end</li>
                 </ul>
                 <div class="tip-box">
@@ -373,7 +359,7 @@
                 <ul>
                     <li>Classic shift cipher (13 = ROT13)</li>
                     <li>Try all 26 shifts manually or automated</li>
-                    <li>Use CyberChef for quick solving</li>
+                    <li>Use online Caesar cipher tools</li>
                     <li>Look for English-like output</li>
                 </ul>
                 <div class="tip-box">
@@ -413,32 +399,6 @@
             </ul>
         </div>
 
-        <h2>Useful Resources</h2>
-        <div class="tool-grid">
-            <div class="tool-card">
-                <h3>📖 OWASP Cheat Sheet</h3>
-                <p>Comprehensive guide to cryptography and secure coding practices.</p>
-                <a href="https://cheatsheetseries.owasp.org/" target="_blank" class="tool-link">Visit OWASP</a>
-            </div>
-            
-            <div class="tool-card">
-                <h3>🎓 TryHackMe</h3>
-                <p>Interactive cybersecurity courses covering forensics, cryptography, and more.</p>
-                <a href="https://tryhackme.com/" target="_blank" class="tool-link">Visit TryHackMe</a>
-            </div>
-            
-            <div class="tool-card">
-                <h3>🏆 HackTheBox</h3>
-                <p>Real-world hacking challenges and CTF competitions with walkthroughs.</p>
-                <a href="https://www.hackthebox.com/" target="_blank" class="tool-link">Visit HTB</a>
-            </div>
-            
-            <div class="tool-card">
-                <h3>🎯 PicoCTF</h3>
-                <p>Beginner-friendly CTF platform with guided challenges and tutorials.</p>
-                <a href="https://picoctf.org/" target="_blank" class="tool-link">Visit PicoCTF</a>
-            </div>
-        </div>
     </div>
 
     <footer>
